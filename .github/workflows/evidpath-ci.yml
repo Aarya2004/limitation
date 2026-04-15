@@ -35,6 +35,12 @@ jobs:
         run: |
           ruff check products/evidpath
 
+      - name: Type-check evidpath (non-blocking)
+        continue-on-error: true
+        working-directory: products/evidpath
+        run: |
+          mypy --config-file pyproject.toml src/evidpath
+
       - name: Run evidpath tests
         run: |
           pytest products/evidpath/tests -q

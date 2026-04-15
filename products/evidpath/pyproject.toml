@@ -51,6 +51,7 @@ PyPI = "https://pypi.org/project/evidpath/"
 dev = [
     "build>=1.2",
     "fastapi>=0.115",
+    "mypy>=1.11",
     "pytest>=8.0",
     "ruff>=0.11",
     "twine>=6.1",
@@ -69,3 +70,26 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.mypy]
+# Baseline configuration for the evidpath package.
+# Strictness is intentionally modest: the codebase already uses `from __future__
+# import annotations`, `Protocol`, and frozen dataclasses throughout, so most
+# public signatures type-check cleanly. The known soft spots are the
+# `dict[str, object]` metadata bags and `Callable[..., X]` hook signatures in
+# `domains/base.py`; tightening those (TypedDicts, concrete Callable params) is
+# tracked as follow-up work. Until that lands, mypy runs as a non-blocking CI
+# signal so we can watch the baseline without gating merges.
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+check_untyped_defs = true
+no_implicit_optional = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+# Tests are exercised by pytest and aren't part of the typed public surface.
+module = "tests.*"
+ignore_errors = true
